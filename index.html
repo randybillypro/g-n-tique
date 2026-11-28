@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<style>[hidden]{display:none!important} body{margin:0} img{max-width:100%}</style>
+<title>Mon arbre familial</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: une seule colonne étroite, grandes zones tactiles, une fiche par personne, résumé à envoyer en bas */
+:root {
+  --bg: #f3f6f6;
+  --surface: #ffffff;
+  --ink: #14262b;
+  --muted: #4b6066;
+  --line: #cbd8da;
+  --accent: #17636c;
+  --accent-ink: #ffffff;
+  --soft: #e3f0f1;
+  --font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1a1d; --surface: #172428; --ink: #e8f0f1; --muted: #9db3b7;
+    --line: #2c4146; --accent: #5cc1cb; --accent-ink: #08181b; --soft: #1b3338;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1a1d; --surface: #172428; --ink: #e8f0f1; --muted: #9db3b7;
+  --line: #2c4146; --accent: #5cc1cb; --accent-ink: #08181b; --soft: #1b3338;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font); font-size: 18px; line-height: 1.45;
+  padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1 { font-size: 1.7rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.15rem; margin: 0; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.lead { display: flex; flex-direction: column; gap: 10px; }
+.help { background: var(--soft); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.help b { font-size: 1rem; }
+label, .lbl { display: block; font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; }
+input[type="text"], select, textarea {
+  width: 100%; font: inherit; color: var(--ink); background: var(--surface);
+  border: 2px solid var(--line); border-radius: 10px; padding: 12px 12px; min-height: 52px;
+}
+textarea { min-height: 96px; resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible,
+.chip input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid > * { min-width: 0; }
+.full { grid-column: 1 / -1; }
+@media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.chip span {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px;
+  border: 2px solid var(--line); border-radius: 999px; background: var(--surface); font-weight: 700;
+}
+.chip input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.person { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.person summary {
+  list-style: none; cursor: pointer; padding: 16px; display: flex; align-items: center; gap: 12px; min-height: 64px;
+}
+.person summary::-webkit-details-marker { display: none; }
+.person summary::after { content: "▾"; margin-left: auto; color: var(--muted); }
+.person[open] summary::after { content: "▴"; }
+.person[open] summary { border-bottom: 1px solid var(--line); }
+.who { display: flex; flex-direction: column; min-width: 0; }
+.who small { color: var(--muted); font-size: 0.85rem; }
+.who strong { overflow-wrap: anywhere; }
+.badge { flex: none; font-size: 0.8rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--soft); color: var(--accent); }
+.body { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.btn {
+  font: inherit; font-weight: 700; min-height: 56px; padding: 0 22px; border-radius: 12px; cursor: pointer;
+  border: 2px solid var(--accent); background: var(--surface); color: var(--accent);
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none; text-align: center;
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.link { border: none; background: none; min-height: 44px; padding: 0 6px; text-decoration: underline; color: var(--muted); }
+.actions { display: flex; flex-direction: column; gap: 12px; }
+.preview {
+  white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95rem; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px; padding: 14px; max-height: 320px; overflow: auto;
+}
+.toast { font-weight: 700; color: var(--accent); min-height: 1.4em; }
+.choose { display: flex; flex-direction: column; gap: 14px; }
+.choose a { min-height: 72px; font-size: 1.1rem; }
+</style>
+
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+(function () {
+  var MODES = {
+    "cote-papa": {
+      titre: "côté de papa",
+      intro: "Merci de m'aider à remplir l'arbre de la famille pour ma consultation de génétique. Il s'agit de noter qui est qui, et si des personnes ont eu un cancer, des kystes ou des polypes.",
+      tag: "côté paternel",
+      presets: [
+        { rel: "Père de papa", sexe: "H" },
+        { rel: "Mère de papa", sexe: "F" },
+        { rel: "Papa lui-même", sexe: "H" }
+      ],
+      rels: ["Papa lui-même", "Père de papa", "Mère de papa", "Frère ou sœur de papa", "Enfant de papa (frère ou sœur de la personne qui vous écrit)", "Conjoint(e) de papa", "Oncle ou tante de papa", "Autre membre de la famille"],
+      ajout: "Papa a-t-il d'autres frères et sœurs ? Et d'autres enfants que moi ? Ajoutez-les ici, une personne à la fois."
+    },
+    "cote-maman": {
+      titre: "côté de Lydia",
+      intro: "Merci de m'aider à remplir l'arbre de la famille de Lydia, ma maman, pour ma consultation de génétique. Il s'agit de noter qui est qui, et si des personnes ont eu un cancer, des kystes ou des polypes.",
+      tag: "côté maternel (famille de Lydia)",
+      presets: [
+        { rel: "Père de Lydia", sexe: "H" },
+        { rel: "Mère de Lydia", sexe: "F" },
+        { rel: "Lydia", sexe: "F", statut: "decede" }
+      ],
+      rels: ["Lydia", "Père de Lydia", "Mère de Lydia", "Frère ou sœur de Lydia", "Enfant d'un frère ou d'une sœur de Lydia (cousin ou cousine)", "Oncle ou tante de Lydia", "Autre membre de la famille"],
+      ajout: "Lydia avait-elle d'autres frères et sœurs ? Ajoutez-les ici, avec leurs enfants. Une personne à la fois."
+    }
+  };
+
+  var app = document.getElementById("app");
+  var mode = null, people = [], nextId = 1, nom = "";
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  function blank(p) {
+    p = p || {};
+    return { id: nextId++, rel: p.rel || "", prenom: "", nomN: "", nomM: "", naiss: "", sexe: p.sexe || "", statut: p.statut || "", deces: "", cause: "", cancer: "", cancerDetail: "", enfants: "", note: "" };
+  }
+
+  function chooser() {
+    mode = null;
+    app.innerHTML =
+      '<div class="lead"><h1>Arbre de la famille</h1><p class="muted">Choisissez la partie de la famille que vous allez renseigner.</p></div>' +
+      '<div class="choose"><a class="btn primary" href="#cote-papa">Famille de papa</a><a class="btn primary" href="#cote-maman">Famille de Lydia (maman)</a></div>';
+  }
+
+  function load() {
+    var raw = store("arbre-" + mode.key);
+    people = []; nom = "";
+    if (raw) { try { var d = JSON.parse(raw); people = d.people || []; nom = d.nom || ""; } catch (e) {} }
+    if (!people.length) people = mode.presets.map(blank);
+    nextId = people.reduce(function (m, p) { return Math.max(m, p.id); }, 0) + 1;
+  }
+  function save() { store("arbre-" + mode.key, JSON.stringify({ people: people, nom: nom })); }
+
+  function chip(name, val, label, checked) {
+    return '<label class="chip"><input type="radio" name="' + name + '" value="' + val + '"' + (checked ? " checked" : "") + '><span>' + label + "</span></label>";
+  }
+
+  function personHtml(p, i) {
+    var opts = '<option value="">Choisir…</option>' + mode.rels.map(function (r) { return "<option" + (r === p.rel ? " selected" : "") + ">" + esc(r) + "</option>"; }).join("");
+    var rid = "p" + p.id;
+    return '<details class="person" data-i="' + i + '"' + (p.open === false ? "" : " open") + ">" +
+      '<summary><span class="who"><small data-role="rel">' + esc(p.rel || "Nouvelle personne") + '</small><strong data-role="name">' + esc(((p.prenom + " " + p.nomN).trim()) || "À compléter") + "</strong></span></summary>" +
+      '<div class="body">' +
+      '<div><label for="' + rid + 'rel">Qui est cette personne ?</label><select id="' + rid + 'rel" data-f="rel">' + opts + "</select></div>" +
+      '<div class="grid">' +
+      '<div><label for="' + rid + 'pre">Prénom</label><input type="text" id="' + rid + 'pre" data-f="prenom" value="' + esc(p.prenom) + '" autocomplete="off"></div>' +
+      '<div><label for="' + rid + 'nn">Nom de naissance</label><input type="text" id="' + rid + 'nn" data-f="nomN" value="' + esc(p.nomN) + '" autocomplete="off"></div>' +
+      '<div><label for="' + rid + 'nm">Nom marital (si mariée)</label><input type="text" id="' + rid + 'nm" data-f="nomM" value="' + esc(p.nomM) + '" autocomplete="off"></div>' +
+      '<div><label for="' + rid + 'dn">Date de naissance ou âge</label><input type="text" id="' + rid + 'dn" data-f="naiss" value="' + esc(p.naiss) + '" placeholder="Une année suffit" autocomplete="off"></div>' +
+      "</div>" +
+      '<div><span class="lbl">Sexe</span><div class="chips">' + chip("sexe" + p.id, "F", "Femme", p.sexe === "F") + chip("sexe" + p.id, "H", "Homme", p.sexe === "H") + "</div></div>" +
+      '<div><span class="lbl">Cette personne est</span><div class="chips">' + chip("statut" + p.id, "vivant", "Vivante", p.statut === "vivant") + chip("statut" + p.id, "decede", "Décédée", p.statut === "decede") + chip("statut" + p.id, "nsp", "Je ne sais pas", p.statut === "nsp") + "</div></div>" +
+      '<div class="grid" data-show="deces"' + (p.statut === "decede" ? "" : " hidden") + ">" +
+      '<div><label for="' + rid + 'dd">Date ou âge au décès</label><input type="text" id="' + rid + 'dd" data-f="deces" value="' + esc(p.deces) + '" autocomplete="off"></div>' +
+      '<div><label for="' + rid + 'dc">Cause du décès</label><input type="text" id="' + rid + 'dc" data-f="cause" value="' + esc(p.cause) + '" autocomplete="off"></div>' +
+      "</div>" +
+      '<div><span class="lbl">A-t-elle eu un cancer, des kystes ou des polypes ?</span><div class="chips">' + chip("cancer" + p.id, "non", "Non", p.cancer === "non") + chip("cancer" + p.id, "oui", "Oui", p.cancer === "oui") + chip("cancer" + p.id, "nsp", "Je ne sais pas", p.cancer === "nsp") + "</div></div>" +
+      '<div data-show="cancer"' + (p.cancer === "oui" ? "" : " hidden") + '><label for="' + rid + 'cd">Lequel, à quel âge, et où a-t-elle été soignée ?</label><textarea id="' + rid + 'cd" data-f="cancerDetail" placeholder="Exemple : cancer du sein à 52 ans, hôpital de Fort-de-France">' + esc(p.cancerDetail) + "</textarea></div>" +
+      '<div><label for="' + rid + 'en">Ses enfants (prénoms), et si l\'un d\'eux a eu un cancer, des kystes ou des polypes</label><textarea id="' + rid + 'en" data-f="enfants">' + esc(p.enfants) + "</textarea></div>" +
+      '<button type="button" class="btn link" data-del="' + i + '">Retirer cette personne</button>' +
+      "</div></details>";
+  }
+
+  function render() {
+    app.innerHTML =
+      '<div class="lead"><h1>Arbre de la famille : ' + esc(mode.titre) + "</h1><p>" + esc(mode.intro) + "</p></div>" +
+      '<div class="help"><b>Comment faire</b><p>Ouvrez chaque fiche et répondez à ce que vous savez. Une année ou un âge approximatif suffit. Si vous ne savez pas, laissez vide.</p><p class="muted">Ce que vous écrivez reste sur votre téléphone jusqu\'à ce que vous appuyiez sur « Envoyer par WhatsApp ».</p></div>' +
+      '<div><label for="nom">Votre prénom</label><input type="text" id="nom" value="' + esc(nom) + '" autocomplete="given-name"></div>' +
+      '<div id="list" style="display:flex;flex-direction:column;gap:12px">' + people.map(personHtml).join("") + "</div>" +
+      '<div class="help"><p>' + esc(mode.ajout) + '</p></div>' +
+      '<button type="button" class="btn" id="add">+ Ajouter une personne</button>' +
+      '<section class="actions"><h2>Quand vous avez terminé</h2><p class="muted">Vous pouvez envoyer plusieurs fois. Chaque envoi reprend tout ce qui est rempli.</p>' +
+      '<a class="btn primary" id="wa" href="#" target="_blank" rel="noopener">Envoyer par WhatsApp</a>' +
+      '<button type="button" class="btn" id="copy">Copier le message</button><div class="toast" id="toast" role="status"></div>' +
+      '<details><summary class="muted" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Voir le message qui sera envoyé</summary><div class="preview" id="preview"></div></details></section>';
+    refresh();
+  }
+
+  function build() {
+    var L = ["Arbre de la famille, " + mode.tag];
+    if (nom.trim()) L.push("Renseigné par : " + nom.trim());
+    var n = 0;
+    people.forEach(function (p) {
+      var has = p.prenom || p.nomN || p.nomM || p.naiss || p.statut || p.cancer || p.enfants || p.rel;
+      if (!has) return;
+      n++;
+      L.push("");
+      L.push(n + ". " + (p.rel || "Personne") + " : " + (((p.prenom + " " + p.nomN).trim()) || "nom non donné"));
+      if (p.nomM) L.push("Nom marital : " + p.nomM);
+      if (p.naiss) L.push("Naissance / âge : " + p.naiss);
+      if (p.sexe) L.push("Sexe : " + (p.sexe === "F" ? "femme" : "homme"));
+      if (p.statut === "vivant") L.push("Vivante");
+      if (p.statut === "nsp") L.push("Vivante ou décédée : je ne sais pas");
+      if (p.statut === "decede") L.push("Décédée" + (p.deces ? " : " + p.deces : "") + (p.cause ? ", cause : " + p.cause : ""));
+      if (p.cancer === "non") L.push("Cancer / kystes / polypes : non");
+      if (p.cancer === "nsp") L.push("Cancer / kystes / polypes : je ne sais pas");
+      if (p.cancer === "oui") L.push("Cancer / kystes / polypes : OUI" + (p.cancerDetail ? " : " + p.cancerDetail : ""));
+      if (p.enfants) L.push("Enfants : " + p.enfants.replace(/\n+/g, " ; "));
+    });
+    return L.join("\n");
+  }
+
+  function refresh() {
+    var t = build();
+    var pv = document.getElementById("preview"); if (pv) pv.textContent = t;
+    var wa = document.getElementById("wa"); if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(t);
+    save();
+  }
+
+  function toast(m) { var el = document.getElementById("toast"); if (el) el.textContent = m; }
+
+  app.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.id === "nom") { nom = t.value; refresh(); return; }
+    var card = t.closest(".person"); if (!card) return;
+    var p = people[+card.dataset.i];
+    if (t.dataset.f) {
+      p[t.dataset.f] = t.value;
+      card.querySelector('[data-role="rel"]').textContent = p.rel || "Nouvelle personne";
+      card.querySelector('[data-role="name"]').textContent = ((p.prenom + " " + p.nomN).trim()) || "À compléter";
+    }
+    refresh();
+  });
+
+  app.addEventListener("change", function (e) {
+    var t = e.target;
+    var card = t.closest(".person"); if (!card) return;
+    var p = people[+card.dataset.i];
+    if (t.type === "radio") {
+      var key = t.name.replace(/\d+$/, "");
+      p[key] = t.value;
+      card.querySelector('[data-show="deces"]').hidden = p.statut !== "decede";
+      card.querySelector('[data-show="cancer"]').hidden = p.cancer !== "oui";
+      refresh();
+    }
+  });
+
+  app.addEventListener("click", function (e) {
+    var t = e.target.closest("button, a");
+    if (!t) return;
+    if (t.id === "add") {
+      people.forEach(function (p) { p.open = false; });
+      people.push(blank());
+      save(); render();
+      var cards = app.querySelectorAll(".person"); var last = cards[cards.length - 1];
+      if (last) last.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (t.dataset.del !== undefined) {
+      people.splice(+t.dataset.del, 1); save(); render();
+    } else if (t.id === "copy") {
+      var text = build();
+      var done = function () { toast("Message copié. Collez-le dans WhatsApp."); };
+      var fail = function () {
+        var d = document.querySelector("details:not(.person)"); if (d) d.open = true;
+        var pv = document.getElementById("preview");
+        if (pv) { var r = document.createRange(); r.selectNodeContents(pv); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+        toast("Le texte est sélectionné : copiez-le avec le menu de votre téléphone.");
+      };
+      try { navigator.clipboard.writeText(text).then(done, fail); } catch (err) { fail(); }
+    } else if (t.id === "wa") {
+      toast("WhatsApp s'ouvre : choisissez la personne à qui envoyer, puis appuyez sur envoyer.");
+    }
+  });
+
+  function route() {
+    var h = (location.hash || "").replace("#", "");
+    if (MODES[h]) { mode = MODES[h]; mode.key = h; load(); render(); }
+    else chooser();
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+
+</body>
+</html>
